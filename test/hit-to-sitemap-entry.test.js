@@ -19,9 +19,9 @@ test('Should convert hit document to sitemap entry with slug', (t) => {
   const hit = {
     _id: id,
     _source: {
-      '@admin': {uid: id, processed: processed},
-      '@datatype': {base: type},
-      summary: {title: 'Charles Babbage'}
+      '@admin': { uid: id, processed },
+      '@datatype': { base: type },
+      summary: { title: 'Charles Babbage' }
     }
   };
 
@@ -48,9 +48,9 @@ test('Should convert hit document to sitemap entry without slug', (t) => {
   const hit = {
     _id: id,
     _source: {
-      '@admin': {uid: id, processed: processed},
-      '@datatype': {base: type},
-      summary: {title: 'Secret Agent'}
+      '@admin': { uid: id, processed },
+      '@datatype': { base: type },
+      summary: { title: 'Secret Agent' }
     }
   };
 
@@ -68,12 +68,12 @@ test('Should include image:image entries from multimedia', (t) => {
   const hit = {
     _id: 'smg-object-99',
     _source: {
-      '@admin': {uid: 'co99', processed: Date.now()},
-      '@datatype': {base: 'object'},
-      summary: {title: 'Test Object'},
+      '@admin': { uid: 'co99', processed: Date.now() },
+      '@datatype': { base: 'object' },
+      summary: { title: 'Test Object' },
       multimedia: [
         {
-          '@processed': {large: {location: '1/2/large_img1.jpg'}},
+          '@processed': { large: { location: '1/2/large_img1.jpg' } },
           '@type': 'image'
         },
         {
@@ -97,18 +97,18 @@ test('Should include image:image entries from multimedia', (t) => {
 test('Should merge and deduplicate parent and child images', (t) => {
   t.plan(5);
 
-  var parentImageLoc = '10/20/large_parent.jpg';
-  var childImageLoc = '10/30/large_child.jpg';
+  const parentImageLoc = '10/20/large_parent.jpg';
+  const childImageLoc = '10/30/large_child.jpg';
 
   const hit = {
     _id: 'smg-object-parent',
     _source: {
-      '@admin': {uid: 'co-parent', processed: Date.now()},
-      '@datatype': {base: 'object'},
-      summary: {title: 'Parent Object'},
-      child: [{_id: 'smg-object-child'}],
+      '@admin': { uid: 'co-parent', processed: Date.now() },
+      '@datatype': { base: 'object' },
+      summary: { title: 'Parent Object' },
+      child: [{ _id: 'smg-object-child' }],
       multimedia: [
-        {'@processed': {large: {location: parentImageLoc}}, '@type': 'image'}
+        { '@processed': { large: { location: parentImageLoc } }, '@type': 'image' }
       ]
     }
   };
@@ -119,8 +119,8 @@ test('Should merge and deduplicate parent and child images', (t) => {
         hits: [{
           _source: {
             multimedia: [
-              {'@processed': {large: {location: childImageLoc}}, '@type': 'image'},
-              {'@processed': {large: {location: parentImageLoc}}, '@type': 'image'} // duplicate — should be skipped
+              { '@processed': { large: { location: childImageLoc } }, '@type': 'image' },
+              { '@processed': { large: { location: parentImageLoc } }, '@type': 'image' } // duplicate — should be skipped
             ]
           }
         }]
@@ -128,7 +128,7 @@ test('Should merge and deduplicate parent and child images', (t) => {
     }
   };
 
-  const elastic = {search: noop};
+  const elastic = { search: noop };
   const mockElastic = Sinon.mock(elastic);
   mockElastic.expects('search').once().callsArgWithAsync(1, null, childSearchResult);
 
@@ -151,13 +151,13 @@ test('Should apply minLastmod floor when record is older', (t) => {
   const hit = {
     _id: 'smg-object-old',
     _source: {
-      '@admin': {uid: 'co-old', processed: oldProcessed},
-      '@datatype': {base: 'object'},
-      summary: {title: 'Old Record'}
+      '@admin': { uid: 'co-old', processed: oldProcessed },
+      '@datatype': { base: 'object' },
+      summary: { title: 'Old Record' }
     }
   };
 
-  hitToSitemapEntry(hit, null, Object.assign({}, testSettings, {minLastmod}), (err, entry) => {
+  hitToSitemapEntry(hit, null, Object.assign({}, testSettings, { minLastmod }), (err, entry) => {
     t.ifError(err, 'No error');
     t.equal(entry.lastmod, minLastmod, 'lastmod is floored to minLastmod');
     t.notEqual(entry.lastmod, new Date(oldProcessed).toISOString(), 'lastmod is not the original processed date');
@@ -174,13 +174,13 @@ test('Should not apply minLastmod floor when record is newer', (t) => {
   const hit = {
     _id: 'smg-object-new',
     _source: {
-      '@admin': {uid: 'co-new', processed: recentProcessed},
-      '@datatype': {base: 'object'},
-      summary: {title: 'New Record'}
+      '@admin': { uid: 'co-new', processed: recentProcessed },
+      '@datatype': { base: 'object' },
+      summary: { title: 'New Record' }
     }
   };
 
-  hitToSitemapEntry(hit, null, Object.assign({}, testSettings, {minLastmod}), (err, entry) => {
+  hitToSitemapEntry(hit, null, Object.assign({}, testSettings, { minLastmod }), (err, entry) => {
     t.ifError(err, 'No error');
     t.equal(entry.lastmod, new Date(recentProcessed).toISOString(), 'lastmod uses record date when newer than minLastmod');
     t.end();
@@ -196,13 +196,13 @@ test('Should not apply minLastmod floor when type is excluded', (t) => {
   const hit = {
     _id: 'smg-archive-99',
     _source: {
-      '@admin': {uid: 'co-archive-99', processed: oldProcessed},
-      '@datatype': {base: 'archive'},
-      summary: {title: 'Old Document'}
+      '@admin': { uid: 'co-archive-99', processed: oldProcessed },
+      '@datatype': { base: 'archive' },
+      summary: { title: 'Old Document' }
     }
   };
 
-  const settings = Object.assign({}, testSettings, {minLastmod, minLastmodExclude: ['documents']});
+  const settings = Object.assign({}, testSettings, { minLastmod, minLastmodExclude: ['documents'] });
 
   hitToSitemapEntry(hit, null, settings, (err, entry) => {
     t.ifError(err, 'No error');
@@ -220,13 +220,13 @@ test('Should still apply minLastmod floor to non-excluded types when exclude lis
   const hit = {
     _id: 'smg-object-99',
     _source: {
-      '@admin': {uid: 'co-object-99', processed: oldProcessed},
-      '@datatype': {base: 'object'},
-      summary: {title: 'Old Object'}
+      '@admin': { uid: 'co-object-99', processed: oldProcessed },
+      '@datatype': { base: 'object' },
+      summary: { title: 'Old Object' }
     }
   };
 
-  const settings = Object.assign({}, testSettings, {minLastmod, minLastmodExclude: ['documents']});
+  const settings = Object.assign({}, testSettings, { minLastmod, minLastmodExclude: ['documents'] });
 
   hitToSitemapEntry(hit, null, settings, (err, entry) => {
     t.ifError(err, 'No error');
@@ -241,9 +241,9 @@ test('Should not include image:image key when no images', (t) => {
   const hit = {
     _id: 'smg-object-noimg',
     _source: {
-      '@admin': {uid: 'co-noimg', processed: Date.now()},
-      '@datatype': {base: 'object'},
-      summary: {title: 'No Images'}
+      '@admin': { uid: 'co-noimg', processed: Date.now() },
+      '@datatype': { base: 'object' },
+      summary: { title: 'No Images' }
     }
   };
 

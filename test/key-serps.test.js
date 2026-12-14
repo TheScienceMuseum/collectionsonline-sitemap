@@ -146,8 +146,8 @@ test('Should get key serp pages', (t) => {
     t.ok(data.find(el => el.loc === 'http://localhost/search/collection/flight-collection'), 'Collection URL is correct');
     t.ok(data.find(el => el.loc === 'http://localhost/search/collection/burgoyne%252djohnson-collection'), 'Hyphen in collection name is encoded as %252D');
     t.ok(data.find(el => el.loc === 'http://localhost/search/collection/people%252c-pride-and-progress'), 'Comma in collection name is encoded as %252C');
-    t.ok(data.find(el => el.loc === "http://localhost/search/museum/science-museum/gallery/clockmakers'-museum-gallery"), "Apostrophe in gallery name is preserved in URL");
-    t.ok(data.find(el => el.loc === "http://localhost/search/categories/horology/museum/science-museum/gallery/clockmakers'-museum-gallery"), "Apostrophe preserved in category+museum+gallery URL");
+    t.ok(data.find(el => el.loc === "http://localhost/search/museum/science-museum/gallery/clockmakers'-museum-gallery"), 'Apostrophe in gallery name is preserved in URL');
+    t.ok(data.find(el => el.loc === "http://localhost/search/categories/horology/museum/science-museum/gallery/clockmakers'-museum-gallery"), 'Apostrophe preserved in category+museum+gallery URL');
 
     t.end();
   });

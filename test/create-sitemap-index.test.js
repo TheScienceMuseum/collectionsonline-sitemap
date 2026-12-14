@@ -11,7 +11,7 @@ test('Should create an xml sitemap index', (t) => {
 
   const sitemapUrl = Faker.internet.url();
   const sitemapFilenames = [Faker.system.fileName(), Faker.system.fileName()];
-  var filePath = Path.resolve(__dirname, '..', 'tmp');
+  let filePath = Path.resolve(__dirname, '..', 'tmp');
   mkdirp.sync(filePath);
   filePath = Path.join(filePath, `sitemap-${Date.now()}.xml`);
 

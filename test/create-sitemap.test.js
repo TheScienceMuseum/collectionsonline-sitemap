@@ -10,7 +10,7 @@ test('Should create an xml sitemap', (t) => {
   t.plan(12);
 
   const entries = [fakeSitemapEntry(), fakeSitemapEntry()];
-  var filePath = Path.resolve(__dirname, '..', 'tmp');
+  let filePath = Path.resolve(__dirname, '..', 'tmp');
   mkdirp.sync(filePath);
   filePath = Path.join(filePath, `sitemap-${Date.now()}.xml`);
 
