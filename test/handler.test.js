@@ -29,12 +29,12 @@ test('Should generate and upload sitemap.xml', (t) => {
   const elastic = { search: noop, scroll: noop };
   const mockElastic = Sinon.mock(elastic);
 
-  const result = () => ({body: {hits: {total: {value: 3}, hits: [fakeHit()]}}});
-  const catResult = () => ({body: {aggregations: {category: {buckets: [{key: 'Surgery', doc_count: 1}]}}}});
-  const locResult = () => ({body: {aggregations: {display_values: {buckets: [{key: 'Science Museum', doc_count: 5}, {key: 'Science Museum, Energy Hall', doc_count: 2}]}}}});
-  const locCatResult = () => ({body: {aggregations: {display_values: {buckets: [{key: 'Science Museum', doc_count: 5, categories: {buckets: [{key: 'Robots', doc_count: 3}]}}, {key: 'Science Museum, Energy Hall', doc_count: 2, categories: {buckets: [{key: 'Robots', doc_count: 2}]}}]}}}});
+  const result = () => ({ body: { hits: { total: { value: 3 }, hits: [fakeHit()] } } });
+  const catResult = () => ({ body: { aggregations: { category: { buckets: [{ key: 'Surgery', doc_count: 1 }] } } } });
+  const locResult = () => ({ body: { aggregations: { display_values: { buckets: [{ key: 'Science Museum', doc_count: 5 }, { key: 'Science Museum, Energy Hall', doc_count: 2 }] } } } });
+  const locCatResult = () => ({ body: { aggregations: { display_values: { buckets: [{ key: 'Science Museum', doc_count: 5, categories: { buckets: [{ key: 'Robots', doc_count: 3 }] } }, { key: 'Science Museum, Energy Hall', doc_count: 2, categories: { buckets: [{ key: 'Robots', doc_count: 2 }] } }] } } } });
   // Use a collection name with a hyphen and comma to verify %252D/%252C encoding
-  const colResult = () => ({body: {aggregations: {collection: {buckets: [{key: 'Burgoyne-Johnson Collection', doc_count: 42}, {key: 'People, Pride and Progress', doc_count: 9}]}}}});
+  const colResult = () => ({ body: { aggregations: { collection: { buckets: [{ key: 'Burgoyne-Johnson Collection', doc_count: 42 }, { key: 'People, Pride and Progress', doc_count: 9 }] } } } });
 
   // Key SERP searches: categories, locations, categoriesAtLocations, collections
   mockElastic.expects('search').exactly(1).callsArgWithAsync(1, null, catResult());
