@@ -6,15 +6,12 @@
   "pageSize": 10000,
   "tmpDir": "/tmp",
   "elasticsearch": {
-    "apiVersion": "2.3",
-    "host": "",
+    "node": "http://USER:PASSWORD@ELASTICSEARCH_HOST/public-es/",
     "log": "error"
   },
   "museums": ["Science Museum", "Science and Industry Museum", "National Science and Media Museum", "National Railway Museum", "Locomotion"],
   "s3": {
     "region": "eu-west-1",
-    "accessKeyId": "",
-    "secretAccessKey": "",
     "bucket": ""
   }
 }

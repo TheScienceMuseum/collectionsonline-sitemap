@@ -15,8 +15,6 @@ test('Should get key serp pages', (t) => {
       host: 'http://localhost'
     },
     s3: {
-      accessKeyId: 'TEST',
-      secretAccessKey: 'TEST',
       bucket: 'TEST'
     }
   };

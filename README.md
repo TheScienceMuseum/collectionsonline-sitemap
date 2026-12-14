@@ -26,13 +26,17 @@ The size of the pages retrieved from elasticsearch.
 Temporary directory where the sitemap files are stored. For running on AWS this should be set to `/tmp` but recommended to be `tmp` for local dev.
 
 ### `elasticsearch`
-Connection details for the elasticsearch index to use.
+Connection details for the elasticsearch index to use. `node` is the full URL, including the username and password.
+
+On AWS, `ELASTICSEARCH_HOST` must be the Elasticsearch server's **private** address, because the Lambda runs inside the VPC (see [Network](#network)).
 
 ### `museums`
 The definitive allowlist of valid museum names. Only museums in this list get top-level `/search/museum/<slug>` URLs and gallery/category sub-URLs — all other `ondisplay.value.keyword` values (standalone galleries, non-museum locations, etc.) are ignored. Values must match the exact ES string, e.g. `"Science Museum"` produces `/search/museum/science-museum`.
 
 ### `s3`
-AWS S3 bucket name and access credentials for where to put the sitemap files. These credentials should have permissions to write to and set permissions on the bucket.
+AWS S3 `region` and `bucket` name for where to put the sitemap files.
+
+There are no credentials in the settings: on AWS, the Lambda's execution role provides access. The role needs `s3:PutObject` and `s3:PutObjectAcl` on the objects in the bucket, because files are uploaded as `public-read`. When running locally, the AWS SDK uses your own credentials, e.g. from `AWS_PROFILE`.
 
 ## Environment variables
 
@@ -59,28 +63,53 @@ A comma-separated list of record types to exempt from the `SITEMAP_MIN_LASTMOD` 
 
 **Example use case:** Documents are large and expensive for Google to reprocess. Set `SITEMAP_MIN_LASTMOD_EXCLUDE=documents` to reindex objects and people first, then remove the exclusion in a later run to pick up documents.
 
+## Network
+
+The Lambda runs inside a VPC, because Elasticsearch is not reachable from the public internet. It can only reach:
+
+* Elasticsearch, on its private address
+* S3 in eu-west-1, through a gateway endpoint in the VPC
+
+It has no general internet access, so calls to any other host (search engine pings, fetching site pages, third-party APIs) will fail unless the network setup is changed first.
+
 ## Deploy
 
-1. Install just the dependencies needed for running the lambda
+The Lambda already exists and is triggered once a day. Deploying means uploading a new ZIP to it.
+
+1. Make sure `settings.json` has the production settings, as it is included in the ZIP
+
+2. Install just the dependencies needed for running the lambda
 
     ```sh
     rm -rf node_modules
     npm install --production
     ```
 
-2. Zip the lambda ready for upload
+3. Zip the lambda ready for upload. This empties `dist` first, so move the previous ZIP elsewhere if you want to keep it for a rollback
 
     ```sh
-    npm run build # (Built ZIP can be found in dist/sitemap-vX.Y.Z.zip
+    npm run build # Built ZIP can be found in dist/sitemap-vX.Y.Z.zip
     ```
 
-3. Use AWS console to create a new lambda
-    * Choose **lambda-canary** blueprint
-    * Name **trigger** and set rate to "1 day"
-    * Name function "sitemapGenerator"
-    * Runtime **Node.js 24.x**
-    * Choose **Upload a .ZIP file**
-    * Set **handler** to "index.handler"
-    * Choose **Create new role from template(s)**
-    * Set **memory** to "512"
-    * Set **timeout** to "5 mins"
+4. Upload the ZIP to the existing function, either in the AWS console (**Code** > **Upload from** > **.zip file**) or with the AWS CLI
+
+    ```sh
+    aws lambda update-function-code --function-name <FUNCTION_NAME> --zip-file fileb://dist/sitemap-vX.Y.Z.zip
+    ```
+
+The function's configuration should be:
+
+* **Runtime** Node.js 24.x
+* **Handler** "index.handler"
+* **Memory** 1024 MB
+* **Timeout** 15 minutes
+
+### Manual runs
+
+To run the Lambda without waiting for the daily trigger, invoke it asynchronously:
+
+```sh
+aws lambda invoke --function-name <FUNCTION_NAME> --invocation-type Event /dev/null
+```
+
+Don't use a synchronous invoke. The AWS CLI times out after 60 seconds and retries, which starts duplicate runs.
