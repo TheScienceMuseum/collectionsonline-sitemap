@@ -20,8 +20,6 @@ test('Should generate and upload sitemap.xml', (t) => {
       node: 'http://localhost'
     },
     s3: {
-      accessKeyId: 'TEST',
-      secretAccessKey: 'TEST',
       bucket: 'TEST'
     }
   };
