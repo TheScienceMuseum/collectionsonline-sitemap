@@ -4,3 +4,4 @@ settings.json
 dist
 tmp
 .DS_Store
+.claude/
